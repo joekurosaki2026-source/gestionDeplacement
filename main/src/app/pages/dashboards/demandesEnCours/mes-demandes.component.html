@@ -1,0 +1,395 @@
+<mat-card class="cardWithShadow f-s-12 p-16">
+  <div class="d-flex justify-content-between align-items-center">
+    <mat-card-title class="text-primary">Demandes en Cours</mat-card-title>
+    <button
+      mat-flat-button
+      class="f-s-12 bg-success"
+      style="margin-right: 10px"
+      (click)="redirectToAddRequest()"
+    >
+      Nouvelle Demande
+    </button>
+  </div>
+</mat-card>
+
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+    <div class="row justify-content-between">
+      <div class="col-lg-3">
+        <mat-form-field
+          appearance="outline"
+          class="w-100 hide-hint"
+          style="font-size: 11px"
+        >
+          <input
+            matInput
+            placeholder="Saisir une reference"
+            (input)="onReferenceChange($event)"
+          />
+          <mat-icon matSuffix>
+            <i-tabler name="search" class="icon-20"></i-tabler>
+          </mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="col-sm-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label style="font-size: 11px">Statut</mat-label>
+          <mat-select
+            [(value)]="selectedStatus"
+            style="font-size: 11px"
+            (selectionChange)="applyFiltersByStatus()"
+          >
+            <mat-option value="">Tous</mat-option>
+            <mat-option
+              *ngFor="let status of demandeStatusList"
+              [value]="status.code"
+            >
+              {{ status.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="col-sm-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label style="font-size: 11px">Type</mat-label>
+          <mat-select
+            [(value)]="selectedType"
+            style="font-size: 11px"
+            (selectionChange)="applyFiltersType()"
+          >
+            <mat-option value="">Tous</mat-option>
+            <mat-option
+              *ngFor="let type of demandeTypeList"
+              [value]="type.code"
+            >
+              {{ type.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-sm-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label style="font-size: 11px">Destination</mat-label>
+          <mat-select
+            [(value)]="selectedDestination"
+            style="font-size: 11px"
+            (selectionChange)="applyFiltersType()"
+          >
+            <mat-option value="">Tous</mat-option>
+            <mat-option
+              *ngFor="let ville of demandeDestinationList"
+              [value]="ville.code"
+            >
+              {{ ville.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="mat-table-scroll-wrapper">
+      <table
+        mat-table
+        [dataSource]="dataSource"
+        matSort
+        (matSortChange)="onSortChange()"
+      >
+        <ng-container matColumnDef="reference">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="reference"
+            class="f-s-12 f-w-600"
+          >
+            Reference
+          </th>
+
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center">
+              <div>
+                <p
+                  class="m-b-4 m-t-0"
+                  style="font-size: 11px"
+                  class="referenceDecoration"
+                >
+                  {{ element.reference }}
+                </p>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="dateCreation">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="dateCreation"
+            class="f-s-12 f-w-600"
+          >
+            Date Création
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center">
+              <div>
+                <p class="m-b-4 m-t-0" style="font-size: 11px">
+                  <td>
+                    {{ element.dateCreation }}
+                  </td>
+                </p>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="type"
+            class="f-s-12 f-w-600"
+          >
+            Type
+          </th>
+
+          <td mat-cell *matCellDef="let element" style="font-size: 11px">
+            <span
+              [ngClass]="{
+                'bg-light-primary text-primary':
+                  element.type === 'International',
+                'bg-light-secondary text-secondary':
+                  element.type !== 'International'
+              }"
+              class="rounded f-w-600 p-6 p-y-4"
+            >
+              {{ element.type }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="villeDepart">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="villeDepart"
+            class="f-s-12 f-w-600"
+          >
+            Départ
+          </th>
+
+          <td mat-cell *matCellDef="let element" style="font-size: 11px">
+            {{ element.villeDepart }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="villeDestination">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="villeDestination"
+            class="f-s-12 f-w-600"
+          >
+            Destination
+          </th>
+
+          <td mat-cell *matCellDef="let element" style="font-size: 11px">
+            {{ element.villeArrivee }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="dateDepart">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="dateDepart"
+            class="f-s-12 f-w-600"
+          >
+            Date Départ
+          </th>
+
+          <td mat-cell *matCellDef="let element" style="font-size: 11px">
+            {{ element.dateDepart }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="dateDestination">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="dateDestination"
+            class="f-s-12 f-w-600"
+          >
+            Date Arrivée
+          </th>
+
+          <td mat-cell *matCellDef="let element" style="font-size: 11px">
+            {{ element.dateDestination }}
+          </td>
+        </ng-container>
+
+     <ng-container matColumnDef="statut">
+  <th mat-header-cell *matHeaderCellDef class="f-s-12 f-w-600">
+    Statut
+  </th>
+  <td mat-cell *matCellDef="let element">
+    <span
+      [ngClass]="{
+        'bg-light-warning text-warning': isAValider(element.statut),
+        'bg-light-error text-error': isRejetee(element.statut),
+        'bg-light-success text-success': isValideeOuAutre(element.statut)
+      }"
+      class="rounded f-w-600 p-6 p-y-4 d-inline-block"
+      style="font-size: 11px"
+    >
+      {{ element.statut }}
+    </span>
+
+    <!-- Lien Réctifier -->
+    <a
+      href="#"
+      *ngIf="element.statut === 'À rectifier'"
+      style="margin-left: 5px; color: blue; font-size: 11px"
+      (click)="onRectifier()"
+    >
+      Réctifier
+    </a>
+
+    <!-- Lien Clôturer si statut = "Demande validée" && dateDestination passée -->
+    <a
+      href="#"
+      *ngIf="shouldShowCloturer(element)"
+      style="margin-left: 5px; color: blue; font-size: 11px"
+      (click)="onCloturer(element)"
+    >
+      Clôturer
+    </a>
+  </td>
+</ng-container>
+
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef class="f-s-12 f-w-600">
+            Action
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let element"
+            class="f-s-12 d-flex align-items-center gap-2"
+          >
+            <!-- View -->
+            <button
+              mat-icon-button
+              class="d-flex justify-content-center"
+              matTooltip="Voir"
+            >
+              <i-tabler
+                name="eye"
+                class="icon-18 d-flex text-primary"
+              ></i-tabler>
+            </button>
+
+            <!-- Edit -->
+            <button
+              mat-icon-button
+              class="d-flex justify-content-center"
+              matTooltip="Éditer"
+            >
+              <i-tabler
+                name="edit"
+                class="icon-18 d-flex text-success"
+              ></i-tabler>
+            </button>
+
+            <!-- Maintenance -->
+            <button
+              mat-icon-button
+              class="d-flex justify-content-center"
+              matTooltip="Mettre en maintenance"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                style="width: 20px; height: 20px"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  fill="#fcac00"
+                  d="m22.61 19l-9.08-9.09c.93-2.34.47-5.1-1.44-7C9.79.61 6.21.4 3.66 2.26L7.5 6.11L6.08 7.5L2.25 3.69C.39 6.23.6 9.82 2.9 12.11c1.86 1.86 4.57 2.35 6.89 1.48l9.11 9.11c.39.39 1.02.39 1.41 0l2.3-2.3c.39-.4.39-1.01 0-1.4m-3 1.59l-9.46-9.46c-.61.45-1.29.72-2 .82c-1.36.2-2.79-.21-3.83-1.25C3.37 9.76 2.93 8.5 3 7.26l3.09 3.09l4.24-4.24L7.24 3c1.26-.05 2.49.39 3.44 1.33a4.47 4.47 0 0 1 1.24 3.96a4.35 4.35 0 0 1-.88 1.96l9.46 9.45z"
+                />
+              </svg>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+      <div *ngIf="isDemandesEmpty" class="alert-container">
+        <p class="alert-message bg-light-error f-s-12">
+          Aucunes demande trouvée.
+        </p>
+      </div>
+      <mat-paginator
+        [pageSizeOptions]="[5, 10, 20]"
+        showFirstLastButtons
+      ></mat-paginator>
+    </div>
+  </mat-card-content>
+</mat-card>
+<!-- for statistics page gonna be better right -->
+<mat-spinner
+  *ngIf="isLoading"
+  style="display: block; margin: auto"
+></mat-spinner>
+
+<style>
+  .alert-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+
+  .alert-message {
+    /* rouge foncé */
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  .action-column {
+    min-width: 200px; /* ajuste selon ton besoin */
+    white-space: nowrap; /* empêche le retour à la ligne */
+  }
+  .alert-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+
+  .alert-message {
+    /* rouge foncé */
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  .clickable {
+    cursor: pointer;
+  }
+  .myCard {
+    cursor: pointer;
+    transition: 0.4s;
+  }
+  .myCard:hover {
+    transform: scale(1.05);
+  }
+  .referenceDecoration {
+    cursor: pointer;
+  }
+  .referenceDecoration:hover {
+    text-decoration: underline;
+    color: blue;
+  }
+</style>

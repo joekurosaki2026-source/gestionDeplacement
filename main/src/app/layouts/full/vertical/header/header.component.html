@@ -1,0 +1,197 @@
+<mat-toolbar class="topbar gap-5">
+  <!-- --------------------------------------------------------------- -->
+  <!-- Desktop Menu -->
+  @if(showToggle) {
+  <button
+    mat-icon-button
+    (click)="toggleCollapsed.emit()"
+    class="d-flex justify-content-center align-items-center"
+  >
+    <i
+      class="iconify icon-20 d-flex"
+      data-icon="solar:hamburger-menu-line-duotone"
+    ></i>
+  </button>
+  }
+
+  <!-- --------------------------------------------------------------- -->
+  <!-- Mobile Menu -->
+  @if(!showToggle) {
+  <button
+    mat-icon-button
+    (click)="toggleMobileNav.emit()"
+    class="d-flex justify-content-center align-items-center"
+  >
+    <i
+      class="iconify icon-20 d-flex"
+      data-icon="solar:hamburger-menu-line-duotone"
+    ></i>
+  </button>
+  }
+  <!-- --------------------------------------------------------------- -->
+
+  <!-- --------------------------------------------------------------- -->
+  <!--  Search -->
+  <!-- --------------------------------------------------------------- -->
+
+  <div class="d-none d-lg-flex">
+    <!-- --------------------------------------------------------------- -->
+    <!--  Links -->
+    <!-- --------------------------------------------------------------- -->
+    <button
+      mat-icon-button
+      [matMenuTriggerFor]="appsmenu"
+      aria-label="links"
+      class="d-flex align-items-center justify-content-center"
+    >
+      <i
+        class="iconify icon-20 d-flex"
+        data-icon="solar:widget-3-line-duotone"
+      ></i>
+    </button>
+    <mat-menu #appsmenu="matMenu" class="apps-dd cardWithShadow">
+      <div class="row">
+        <div class="col-sm-8 p-r-0">
+          <div class="p-32 p-b-0">
+            <div class="row">
+              @for(appdd of apps; track appdd.title) {
+              <div class="col-sm-6 text-hover-primary">
+                <a
+                  [routerLink]="[appdd.link]"
+                  class="d-flex align-items-center text-decoration-none m-b-24"
+                >
+                  <span
+                    class="text-{{ appdd.color }} bg-light-{{
+                      appdd.color
+                    }} rounded icon-48 d-flex align-items-center justify-content-center"
+                  >
+                    <span
+                      class="iconify icon-20"
+                      [attr.data-icon]="appdd.icon"
+                    ></span>
+                  </span>
+
+                  <div class="m-l-16">
+                    <h5 class="f-s-14 f-w-600 m-0 hover-text">
+                      {{ appdd.title }}
+                    </h5>
+                    <span class="f-s-12 text-muted">{{ appdd.subtitle }}</span>
+                  </div>
+                </a>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <img
+            src="/assets/images/backgrounds/mega-dd-bg.jpg"
+            alt="mega-dd-bg"
+            class="mega-dd-bg"
+          />
+        </div>
+      </div>
+    </mat-menu>
+  </div>
+
+  <span class="flex-1-auto"></span>
+
+  <!-- Mobile Menu -->
+  <button
+    mat-icon-button
+    (click)="toggleMobileFilterNav.emit()"
+    class="d-flex d-lg-none justify-content-center align-items-center"
+  >
+    <i class="iconify icon-20 d-flex" data-icon="solar:menu-dots-outline"></i>
+  </button>
+
+  @if(options.theme=='light'){
+  <button
+    mat-icon-button
+    aria-label="lightdark"
+    class="d-flex justify-content-center"
+    (click)="setlightDark('dark')"
+  >
+    <i-tabler class="d-flex icon-20" [name]="'moon'"></i-tabler>
+  </button>
+  }@else{
+  <button
+    mat-icon-button
+    aria-label="lightdark"
+    class="d-flex justify-content-center"
+    (click)="setlightDark('light')"
+  >
+    <i-tabler class="d-flex icon-20" [name]="'sun'"></i-tabler>
+  </button>
+  }
+
+  <!-- --------------------------------------------------------------- -->
+  <!-- Notification Dropdown -->
+  <!-- --------------------------------------------------------------- -->
+
+  <!-- --------------------------------------------------------------- -->
+  <!-- profile Dropdown -->
+  <!-- --------------------------------------------------------------- -->
+  <button
+    mat-button
+    [matMenuTriggerFor]="profilemenu"
+    aria-label="Profile"
+    class="profile-btn"
+  >
+    <div class="d-flex align-items-center gap-4">
+      <app-avatar
+        [firstName]="userProfile.lastname"
+        [lastName]="userProfile.firstname"
+      ></app-avatar>
+
+      <i data-icon="solar:alt-arrow-down-bold" class="iconify f-s-8"></i>
+    </div>
+  </button>
+  <mat-menu #profilemenu="matMenu" class="topbar-dd cardWithShadow">
+    <div class="p-x-32 p-y-16">
+      <div class="d-flex align-items-center p-b-24 b-b-1 m-t-16">
+        <app-avatar
+          [firstName]="userProfile.lastname"
+          [lastName]="userProfile.firstname"
+        ></app-avatar>
+        <div class="m-l-16">
+          <h6 class="f-s-14 f-w-600 m-0 d-flex align-items-center text-primary">
+            {{ uppercaze(userProfile.lastname) }}
+            {{ capitalize(userProfile.firstname) }}
+            <!-- <span class="f-s-14 d-block text-success m-l-4">Pro</span> -->
+          </h6>
+          <span class="text-muted"> {{ userProfile.email }}</span>
+          <span style="display: block"> {{ userProfile.role }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="p-x-32 p-b-16">
+      @for(profile of profiledd; track profile.title) {
+
+      <a
+        style="cursor: pointer"
+        class="p-8 text-decoration-none d-block text-hover-primary"
+        (click)="onProfileClick(profile)"
+      >
+        <div class="d-flex align-items-center">
+          <h5 class="f-s-14 f-w-600 m-0 lh-md hover-text">
+            {{ profile.title }}
+          </h5>
+        </div>
+      </a>
+
+      }
+    </div>
+  </mat-menu>
+</mat-toolbar>
+<style>
+  .toolbar-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    font-weight: bold;
+    font-family: "Segoe UI", sans-serif;
+    margin: 0;
+  }
+</style>
